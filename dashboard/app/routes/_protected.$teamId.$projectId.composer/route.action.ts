@@ -9,7 +9,10 @@ export const action = withSupabase(
   withDashboardKey(async ({ request, apiKey, params }) => {
     const json = await request.json();
 
-    console.log(json);
+    // Log payload in development only for debugging
+    if (process.env.NODE_ENV === 'development') {
+      console.log('Post payload:', { ...json, media: json.media?.map(m => ({ ...m, url: '[REDACTED]' })) });
+    }
 
     const response = await fetch(`${API_URL}/v1/social-posts`, {
       method: "POST",

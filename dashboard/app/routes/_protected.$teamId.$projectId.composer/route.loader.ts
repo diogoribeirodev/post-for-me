@@ -29,12 +29,12 @@ export const loader = withSupabase(async ({ params, supabase }) => {
 
   return data({
     accounts:
-      connections.map(
+      (connections ?? []).map(
         ({ social_provider_connections: social_provider_connection }) => ({
           id: social_provider_connection.id,
           username: social_provider_connection.social_provider_user_name,
           provider: social_provider_connection.provider,
         })
-      ) ?? [],
+      ),
   });
 });

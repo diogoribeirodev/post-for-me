@@ -12,6 +12,8 @@ export const formSchema = z
     social_accounts: z.array(z.string()).min(1),
     caption: z.string().min(1),
     media: z.array(mediaSchema),
+    scheduled_at: z.coerce.date().optional(),
+    post_type: z.enum(["now", "scheduled"]).default("now"),
     platform_configurations: z
       .object({
         tiktok: z
@@ -41,6 +43,25 @@ export const formSchema = z
     _disclose_content: z.boolean(),
     _providers: z.array(z.string()).optional(),
   })
+  .refine(
+    (data) => {
+      // If post_type is scheduled, scheduled_at must be provided and at least 5 minutes in the future
+      if (data.post_type === "scheduled") {
+        if (!data.scheduled_at) {
+          return false;
+        }
+        const scheduledTime = data.scheduled_at;
+        const now = new Date();
+        const fiveMinutesFromNow = new Date(now.getTime() + 5 * 60 * 1000);
+        return scheduledTime >= fiveMinutesFromNow;
+      }
+      return true;
+    },
+    {
+      message: "Scheduled posts must be at least 5 minutes in the future",
+      path: ["scheduled_at"],
+    }
+  )
   .refine(
     (data) => {
       // If _disclose_content is true, then either _disclose_your_brand or _disclose_branded_content must be true

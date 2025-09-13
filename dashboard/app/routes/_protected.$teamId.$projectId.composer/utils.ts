@@ -4,7 +4,7 @@ import { deepClean } from "~/lib/utils";
 
 import type { FormSchema } from "./schema";
 
-const INVALID_FIELDS = ["_disclose_content", "_providers"];
+const INVALID_FIELDS = ["_disclose_content", "_providers", "post_type"];
 
 export const cleanPayload = (obj: FormSchema) => {
   const result = { ...obj };
@@ -17,6 +17,11 @@ export const cleanPayload = (obj: FormSchema) => {
     result.media = result.media.map((media) => ({
       url: media.url,
     }));
+  }
+
+  // Convert scheduled_at Date to ISO string for API
+  if (result.scheduled_at) {
+    result.scheduled_at = result.scheduled_at.toISOString();
   }
 
   return deepClean(result);

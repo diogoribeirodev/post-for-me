@@ -10,6 +10,9 @@ import { cleanPayload } from "./utils";
 import { Form, FormControl, FormField, FormItem, FormLabel } from "~/ui/form";
 import { Textarea } from "~/ui/textarea";
 import { Button } from "~/ui/button";
+import { RadioGroup, RadioGroupItem } from "~/ui/radio-group";
+import { Label } from "~/ui/label";
+import { Input } from "~/ui/input";
 
 import { formSchema } from "./schema";
 import { Media } from "./_media";
@@ -29,6 +32,8 @@ export function Component() {
     defaultValues: {
       caption: "",
       media: [],
+      post_type: "now" as const,
+      scheduled_at: undefined,
       platform_configurations: {
         tiktok: {
           allow_comments: false,
@@ -72,7 +77,7 @@ export function Component() {
                   size="sm"
                 >
                   <PaperPlaneIcon />
-                  Post
+                  {form.watch("post_type") === "scheduled" ? "Schedule" : "Post"}
                 </Button>
               </div>
 
@@ -113,12 +118,60 @@ export function Component() {
                 type="submit"
               >
                 <PaperPlaneIcon />
-                Post Now
+                {form.watch("post_type") === "scheduled" ? "Schedule Post" : "Post Now"}
               </Button>
             </div>
           </div>
           <div className="col-span-1 flex flex-col gap-8">
             <Accounts />
+
+            {/* Scheduling Section */}
+            <div className="space-y-4">
+              <FormField
+                control={form.control}
+                name="post_type"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>When to post</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        value={field.value}
+                        onValueChange={field.onChange}
+                        className="flex flex-col gap-3"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="now" id="now" />
+                          <Label htmlFor="now">Post Now</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem value="scheduled" id="scheduled" />
+                          <Label htmlFor="scheduled">Schedule for Later</Label>
+                        </div>
+                      </RadioGroup>
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              {form.watch("post_type") === "scheduled" && (
+                <FormField
+                  control={form.control}
+                  name="scheduled_at"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Scheduled Date & Time</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="datetime-local"
+                          {...field}
+                          min={new Date(Date.now() + 5 * 60 * 1000).toISOString().slice(0, 16)}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
 
             <Media />
 
