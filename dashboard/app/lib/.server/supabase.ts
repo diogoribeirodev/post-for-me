@@ -8,7 +8,6 @@ import { createClient } from "@supabase/supabase-js";
 import {
   SUPABASE_URL,
   SUPABASE_ANON_KEY,
-  SUPABASE_SERVICE_ROLE_KEY,
 } from "./supabase.constants";
 
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
@@ -17,7 +16,6 @@ import type { Database } from "@post-for-me/db";
 
 export interface SupabaseContext {
   supabase: SupabaseClientType<Database>;
-  supabaseServiceRole: SupabaseClientType<Database>;
 }
 
 function _createSupabaseClientFromRequest(
@@ -51,9 +49,6 @@ function _createSupabaseClientFromRequest(
   ];
 }
 
-function _createSupabaseServiceRoleClient() {
-  return createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-}
 
 /**
  * Creates a `loader` or `action` function that automatically injects the Supabase client.
@@ -83,9 +78,8 @@ export function withSupabase<
   : never {
   return async function (args: LoaderFunctionArgs | ActionFunctionArgs) {
     const [supabase, headers] = _createSupabaseClientFromRequest(args.request);
-    const supabaseServiceRole = _createSupabaseServiceRoleClient();
 
-    const res = await handler({ ...args, supabase, supabaseServiceRole });
+    const res = await handler({ ...args, supabase });
 
     if (res instanceof Response) {
       headers.forEach((value, key) => {
