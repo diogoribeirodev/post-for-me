@@ -222,11 +222,16 @@ export class SocialAccountsController {
           updateData,
         });
 
-      await tasks.trigger(PROCESS_WEBHOOK_TASK, {
-        projectId: user.projectId,
-        eventType: 'social.account.updated',
-        eventData: updatedAccount,
-      });
+      // Fire webhook notification (non-blocking)
+      try {
+        await tasks.trigger(PROCESS_WEBHOOK_TASK, {
+          projectId: user.projectId,
+          eventType: 'social.account.updated',
+          eventData: updatedAccount,
+        });
+      } catch (webhookError) {
+        console.warn('Failed to trigger webhook notification:', webhookError);
+      }
 
       return updatedAccount;
     } catch (error) {
@@ -282,16 +287,21 @@ export class SocialAccountsController {
         user.projectId,
       );
 
-      await tasks.trigger(PROCESS_WEBHOOK_TASK, {
-        projectId: user.projectId,
-        eventType: 'social.account.updated',
-        eventData: {
-          ...account,
-          access_token: '',
-          refresh_token: '',
-          status: 'disconnected',
-        },
-      });
+      // Fire webhook notification (non-blocking)
+      try {
+        await tasks.trigger(PROCESS_WEBHOOK_TASK, {
+          projectId: user.projectId,
+          eventType: 'social.account.updated',
+          eventData: {
+            ...account,
+            access_token: '',
+            refresh_token: '',
+            status: 'disconnected',
+          },
+        });
+      } catch (webhookError) {
+        console.warn('Failed to trigger webhook notification:', webhookError);
+      }
 
       return {
         ...account,
@@ -345,11 +355,16 @@ export class SocialAccountsController {
         throw new Error('Unable to create post');
       }
 
-      await tasks.trigger(PROCESS_WEBHOOK_TASK, {
-        projectId: user.projectId,
-        eventType: 'social.account.created',
-        eventData: createdSocialAccount,
-      });
+      // Fire webhook notification (non-blocking)
+      try {
+        await tasks.trigger(PROCESS_WEBHOOK_TASK, {
+          projectId: user.projectId,
+          eventType: 'social.account.created',
+          eventData: createdSocialAccount,
+        });
+      } catch (webhookError) {
+        console.warn('Failed to trigger webhook notification:', webhookError);
+      }
 
       return createdSocialAccount;
     } catch (error) {

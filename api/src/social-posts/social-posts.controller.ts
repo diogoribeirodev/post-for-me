@@ -168,11 +168,16 @@ export class SocialPostsController {
         throw new Error('Unable to create post');
       }
 
-      await tasks.trigger(PROCESS_WEBHOOK_TASK, {
-        projectId: user.projectId,
-        eventType: 'social.post.created',
-        eventData: createPosts,
-      });
+      // Fire webhook notification (non-blocking)
+      try {
+        await tasks.trigger(PROCESS_WEBHOOK_TASK, {
+          projectId: user.projectId,
+          eventType: 'social.post.created',
+          eventData: createPosts,
+        });
+      } catch (webhookError) {
+        console.warn('Failed to trigger webhook notification:', webhookError);
+      }
       return createPosts;
     } catch (error) {
       console.error('[createPosts] Error:', error);
@@ -269,11 +274,16 @@ export class SocialPostsController {
       throw new HttpException('Post not found', 404);
     }
 
-    await tasks.trigger(PROCESS_WEBHOOK_TASK, {
-      projectId: user.projectId,
-      eventType: 'social.post.updated',
-      eventData: post,
-    });
+    // Fire webhook notification (non-blocking)
+    try {
+      await tasks.trigger(PROCESS_WEBHOOK_TASK, {
+        projectId: user.projectId,
+        eventType: 'social.post.updated',
+        eventData: post,
+      });
+    } catch (webhookError) {
+      console.warn('Failed to trigger webhook notification:', webhookError);
+    }
     return post;
   }
 
@@ -322,11 +332,16 @@ export class SocialPostsController {
         projectId: user.projectId,
       });
 
-      await tasks.trigger(PROCESS_WEBHOOK_TASK, {
-        projectId: user.projectId,
-        eventType: 'social.post.deleted',
-        eventData: post,
-      });
+      // Fire webhook notification (non-blocking)
+      try {
+        await tasks.trigger(PROCESS_WEBHOOK_TASK, {
+          projectId: user.projectId,
+          eventType: 'social.post.deleted',
+          eventData: post,
+        });
+      } catch (webhookError) {
+        console.warn('Failed to trigger webhook notification:', webhookError);
+      }
       return deleteResponse;
     } catch (error) {
       console.error('[deletePost] Error:', error);
